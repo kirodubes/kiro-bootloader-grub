@@ -1,9 +1,6 @@
-# kiro-bootloader-grub-nemesis
+# kiro-bootloader-grub
 
 Pacman hooks that keep a **GRUB** Kiro install bootable across upgrades.
-
-> Nemesis (development) variant. Proven here first, then promoted to the
-> production package `kiro-bootloader-grub`.
 
 ## What it does
 
@@ -31,12 +28,16 @@ the boot image already written to disk (BIOS `core.img` / UEFI
   `sda` / `vda` / `sdb` / `nvme0n1` / `mmcblk0` correctly (RAID `/boot`
   installs to each parent disk).
 
-## Inert on systemd-boot
+## Inert unless GRUB is the live bootloader
 
-Both hooks carry `Depends = grub`. Kiro's default install is systemd-boot,
-where `grub` is not installed, so the hooks never fire. They activate only
-on BIOS installs and on UEFI users who chose GRUB via the Calamares Tweak
-Tool.
+`grub` is part of archiso, so it is **always installed** — its presence proves
+nothing. Both hooks therefore guard at runtime via `/usr/bin/kiro-grub-is-active`
+(true only when `/boot/efi/loader/loader.conf` is absent **and**
+`/boot/grub/grub.cfg` is present). On a systemd-boot install the hooks still
+fire on grub/kernel transactions but **guard-exit to a no-op**. They do real
+work only on BIOS installs and on UEFI users who chose GRUB in the Calamares
+Tweak Tool. (`kiro_final` also strips this package together with `grub` on
+systemd-boot installs.)
 
 ## Testing (BIOS, in a KVM/QEMU VM — disk is `vda`)
 
